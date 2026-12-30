@@ -1,8 +1,8 @@
 // ==================== API CONFIGURATION ====================
 
 export const API_CONFIG = {
-  // Base URL — usar NEXT_PUBLIC_BACKEND_URL, este fallback es solo desarrollo local
-  BASE_URL: process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:2300',
+  // Same-origin proxy; the server adds the backend URL and API key.
+  BASE_URL: '/api/backend',
   
   // Google OAuth
   GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '',

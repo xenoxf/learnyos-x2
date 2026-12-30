@@ -3,6 +3,7 @@
  * Handles auth tokens, refresh, caching, and error handling
  */
 import { ApiError } from "./errorHandler";
+import { BACKEND_PROXY_BASE } from "@/lib/backendApi";
 
 interface CacheEntry<T> {
   data: T;
@@ -18,11 +19,9 @@ class HttpClient {
   private searchTimeouts = new Map<string, NodeJS.Timeout>();
 
   private readonly baseUrl: string;
-  private readonly apiKey: string | undefined;
 
-  constructor(baseUrl: string, apiKey?: string) {
+  constructor(baseUrl: string) {
     this.baseUrl = baseUrl;
-    this.apiKey = apiKey;
 
     if (typeof window !== "undefined") {
       this.token = localStorage.getItem("token");
@@ -119,8 +118,6 @@ class HttpClient {
           "Content-Type": "application/json",
           ...(options.headers as Record<string, string>),
         };
-        if (this.apiKey)
-          headers["x-api-key"] = this.apiKey;
         const token = this.getToken();
         if (token) headers["Authorization"] = `Bearer ${token}`;
 
@@ -183,8 +180,6 @@ class HttpClient {
       "Content-Type": "application/json",
       Accept: "text/event-stream",
     };
-    if (this.apiKey)
-      (headers as Record<string, string>)["x-api-key"] = this.apiKey;
     const token = this.getToken();
     if (token)
       (headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
@@ -231,7 +226,4 @@ class HttpClient {
   }
 }
 
-export const httpClient = new HttpClient(
-  process.env.NEXT_BACKEND_URL || "",
-  String(process.env.NEXT_BACKEND_API_KEY),
-);
+export const httpClient = new HttpClient(BACKEND_PROXY_BASE);

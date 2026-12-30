@@ -3,9 +3,7 @@
  */
 import { httpClient } from "./client";
 import type { Chat, SendMessageData, SendMessageResponse, GetChatMessagesResponse, StreamChunk, UploadImageResponse } from "@/types";
-
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || "";
-const API_KEY = String(process.env.NEXT_PUBLIC_BACKEND_API_KEY || "");
+import { backendProxyUrl, browserAuthHeaders } from "@/lib/backendApi";
 
 export const chatsService = {
   getChats(): Promise<Chat[]> {
@@ -36,19 +34,14 @@ export const chatsService = {
   },
 
   async *sendMessageStreamWithFile(data: SendMessageData & { files: File[] }): AsyncIterable<StreamChunk> {
-    const token = httpClient.getToken();
     const formData = new FormData();
     data.files.forEach(f => formData.append("files", f));
     formData.append("prompt", data.prompt);
     if (data.chatId) formData.append("chatId", String(data.chatId));
 
-    const headers: Record<string, string> = {};
-    if (API_KEY) headers["x-api-key"] = API_KEY;
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-    const res = await fetch(`${API_BASE}/messages/send/stream/with-file`, {
+    const res = await fetch(backendProxyUrl("/messages/send/stream/with-file"), {
       method: "POST",
-      headers,
+      headers: browserAuthHeaders(),
       body: formData,
     });
 
@@ -91,29 +84,19 @@ export const chatsService = {
   },
 
   async uploadImage(file: File): Promise<UploadImageResponse> {
-    const token = httpClient.getToken();
     const formData = new FormData();
     formData.append("file", file);
 
-    const headers: Record<string, string> = {};
-    if (API_KEY) headers["x-api-key"] = API_KEY;
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-    const res = await fetch(`${API_BASE}/upload/image`, { method: "POST", headers, body: formData });
+    const res = await fetch(backendProxyUrl("/upload/image"), { method: "POST", headers: browserAuthHeaders(), body: formData });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "Upload failed");
     return res.json();
   },
 
   async uploadImages(files: File[]): Promise<UploadImageResponse[]> {
-    const token = httpClient.getToken();
     const formData = new FormData();
     files.forEach(f => formData.append("files", f));
 
-    const headers: Record<string, string> = {};
-    if (API_KEY) headers["x-api-key"] = API_KEY;
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-    const res = await fetch(`${API_BASE}/upload/images`, { method: "POST", headers, body: formData });
+    const res = await fetch(backendProxyUrl("/upload/images"), { method: "POST", headers: browserAuthHeaders(), body: formData });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "Upload failed");
     return res.json();
   },

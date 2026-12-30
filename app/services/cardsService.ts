@@ -3,9 +3,7 @@
  */
 import { httpClient } from "./client";
 import type { CardsDeck, CardKlek, GenerateFlashCardData, ReviewResult, DueReviewDeck, ReviewStats } from "@/types";
-
-const API_BASE = process.env.NEXT_PUBLIC_BACKEND_URL || "";
-const API_KEY = String(process.env.NEXT_PUBLIC_BACKEND_API_KEY || "");
+import { backendProxyUrl, browserAuthHeaders } from "@/lib/backendApi";
 
 export const cardsService = {
   getFlashcards(): Promise<CardsDeck[]> {
@@ -51,7 +49,6 @@ export const cardsService = {
   },
 
   async generateFlashcardsFromFile(data: GenerateFlashCardData): Promise<any> {
-    const token = httpClient.getToken();
     const formData = new FormData();
     const files = data.files && data.files.length > 0 ? data.files : (data.file ? [data.file] : []);
     files.forEach(f => formData.append("files", f));
@@ -59,13 +56,9 @@ export const cardsService = {
     formData.append("quantity", String(data.quantity || 5));
     formData.append("acceso", data.acceso || "public");
 
-    const headers: Record<string, string> = {};
-    if (API_KEY) headers["x-api-key"] = API_KEY;
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-
-    const response = await fetch(`${API_BASE}/flash-cards/generate/from-file`, {
+    const response = await fetch(backendProxyUrl("/flash-cards/generate/from-file"), {
       method: "POST",
-      headers,
+      headers: browserAuthHeaders(),
       body: formData,
     });
 
