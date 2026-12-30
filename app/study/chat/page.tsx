@@ -20,6 +20,7 @@ import styles from "@/styles/chat.module.css";
 import type { ChatMessage, Chat } from "@/types";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { chatsService } from "@/services/chatsService";
+import { backendAssetUrl } from "@/lib/backendApi";
 import { authService } from "@/services/authService";
 import { AgentActionCard } from "@/components/chat/AgentActionCard";
 import { SlashCommandModal } from "@/components/chat/SlashCommandModal";
@@ -177,7 +178,7 @@ export default function ChatPage() {
           ? names.map((name, i) => {
             const type = types[i] || '';
             const fileUrl = urls[i]
-              ? `${process.env.NEXT_PUBLIC_BACKEND_URL || ""}${urls[i]}`
+              ? backendAssetUrl(urls[i])
               : type.startsWith("image/") && datas[i]
                 ? `data:${type};base64,${datas[i]}`
                 : undefined;

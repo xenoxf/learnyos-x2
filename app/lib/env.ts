@@ -4,8 +4,8 @@
  */
 
 // ==================== BACKEND ====================
-export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:2300';
-export const BACKEND_API_KEY = process.env.NEXT_PUBLIC_BACKEND_API_KEY || process.env.NEXT_BACKEND_API_KEY;
+export const BACKEND_URL = '/api/backend';
+export const BACKEND_API_KEY = undefined;
 
 // ==================== GOOGLE AUTH ====================
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -22,7 +22,7 @@ export const VITE_PORT = process.env.VITE_PORT || '3000';
 // ==================== VALIDATION ====================
 export const validateEnv = () => {
   const required = [
-    { key: 'NEXT_PUBLIC_BACKEND_URL', value: BACKEND_URL },
+    { key: 'BACKEND_PROXY', value: BACKEND_URL },
     { key: 'NEXT_PUBLIC_GOOGLE_CLIENT_ID', value: GOOGLE_CLIENT_ID },
   ];
 
